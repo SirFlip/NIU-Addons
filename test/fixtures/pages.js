@@ -44,3 +44,27 @@ module.exports.todayCourses = function (kurse) {
 module.exports.memoErinnerung =
   '<table id="e1"><tbody><tr><th>8123 Name Platzhalter - Erinnerung am 21.09.2026</th></tr><tr><td>Bitte Dekret abholen.</td></tr></tbody></table><br>' +
   '<table id="e2"><tbody><tr><th>8124 Name Zwei - erneute Erinnerung am 22.09.2026</th></tr><tr><td>Nochmal.</td></tr></tbody></table><br>';
+
+// Dokumentenliste (Employee/Conan/ListDocuments.aspx): eine table.standard, Kopfzeile mit <th>, je Dokument eine Zeile mit
+// Typ, Name (Link auf das PDF), Datum (Tag ein- oder zweistellig), Bearbeiter und den Postback-Links Löschen/Ändern.
+// docs: [{ typ, name, datum, bearbeiter }]
+module.exports.listDocuments = function (docs) {
+  var rows = docs.map(function (d, i) {
+    var ctl = 'ctl00$main$_documents$ctl' + ('0' + (i + 1)).slice(-2);
+    return '<tr><td>' + d.typ + '</td><td><i class="fa fa-file-pdf-o"></i> <a href="DocumentAttachment.ashx?id=' + (i + 1) + '" target="_blank">' + d.name + '</a></td>' +
+      '<td align="right">' + d.datum + '</td><td>' + d.bearbeiter + '</td>' +
+      '<td><a href="javascript:__doPostBack(\'' + ctl + '$ctl03\',\'\')"><img alt="Löschen" title="Löschen" width="11" height="11"></a>' +
+      '<a href="javascript:__doPostBack(\'' + ctl + '$ctl04\',\'\')"><img alt="Ändern" title="Ändern" width="11" height="11"></a></td></tr>';
+  }).join('');
+  return '<form id="aspnetForm"><h1>Dokumente für Mitarbeiter Name Platzhalter (8123)</h1><table class="standard"><tbody>' +
+    '<tr><th>Typ</th><th>Name</th><th>Datum</th><th>Bearbeiter</th><th></th></tr>' + rows + '</tbody></table>' +
+    '<br><br><h3>Neue Dokumente hinzufügen</h3><div id="actions" class="row"></div></form>';
+};
+
+// vier Dokumente in NIU-Reihenfolge (Typ, dann Name); "6.08." und "Antrag 9"/"Antrag 10" prüfen Datums- und Zahlensortierung
+module.exports.listDocumentsSample = [
+  { typ: 'Aktenvermerke', name: 'Antrag 10', datum: '24.10.2019 11:20', bearbeiter: 'Beispiel Bernd  (8124)' },
+  { typ: 'Aktenvermerke', name: 'Lebenslauf', datum: '22.06.2018 09:10', bearbeiter: 'Muster Anna  (8123)' },
+  { typ: 'Allgemein', name: 'Zeugnis RS', datum: ' 4.12.2023 09:56', bearbeiter: 'Ärmel Cara  (8125, 31001)' },
+  { typ: 'Zeugnis', name: 'Antrag 9', datum: ' 6.08.2019 10:36', bearbeiter: 'Muster Anna  (8123)' }
+];

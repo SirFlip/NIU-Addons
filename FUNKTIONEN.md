@@ -1,6 +1,6 @@
 # NIU-Addon – Funktionsinventar
 
-Stand: Userscript 0.60.0 (1. Oktober 2026). Beschreibt, was das Addon heute tut.
+Stand: Userscript 0.60.0.1 (3. Dezember 2026). Beschreibt, was das Addon heute tut.
 Die Funktions-IDs (T1, K2, P8 …) stammen aus dem ursprünglichen Inventar der
 Original-Extension und werden weiterverwendet, damit alte Verweise gültig bleiben.
 Was seit 0.58 entfernt wurde, steht in Abschnitt 8.
@@ -27,13 +27,14 @@ Legende
 | Mitarbeiter Zusammenfassung `Employee/summaryemployee.aspx` | summaryemployee.js | MA | VCF- und Foto-Download mit Dienstnummern, Organigramm | – |
 | Mitarbeiter Detail `Employee/detailEmployee.aspx` | detailEmployee.js | FU | Dekret-Hinweis, Adress-Kopierbox, Alter neben dem Geburtstag | PNotify, ClipboardJS |
 | Mitarbeiter Liste/Ausdruck `Employee/EmployeeDump.aspx` | EmployeeDump.js | FU | Sortierbare Tabelle, Auswertungsspalten, Sammel-Mail, Sammel-Memo | DataTables, vex, PouchDB |
+| Dokumente im Kommando `Employee/Conan/ListDocuments.aspx` | ListDocuments.js | FU | Dokumentenliste per Klick auf die Spaltenköpfe sortierbar, Sortierung gemerkt | – |
 | Memo LAST `df/memo/memo_last.asp` | memo_last.js | FU | Autor-Filter, Mail-Icon, Kommando-Links | PouchDB |
 | Memo Erinnerung `df/memo/memo_erinnerung.asp` | memo_erinnerung.js | FU | Mail-Icon, Kommando-Links | PouchDB |
 | Spezialdienst-Eingabe `TNG/SpezialdienstErfassung/Spezialdiensteingabe.asp` | Spezialdiensteingabe.js | FU | Formular vorbefüllen | – |
 | Spezialdienst unterschreiben `df/spezialdiensterfassung/unterschreiben.asp` | spezialdienstUnterschreiben.js | FU | Button „OK“ für alle | – |
 | Alle `/Kripo/`-Seiten mit Mitarbeiter-Dropdown | nur8xxx.js | MA | Häkchen „nur Zxxx“ | – |
 
-jQuery wird auf allen Seiten geladen, PouchDB nur dort, wo der Cache gebraucht wird.
+jQuery wird auf allen Seiten außer Sidebar und Dokumentenliste geladen, PouchDB nur dort, wo der Cache gebraucht wird.
 
 ---
 
@@ -128,7 +129,18 @@ Menü „Funktionen“:
 | P16 | Verwaltung → Kommando einblenden | 11 Deep-Links je Person (Mitarbeiter, Details, Urlaub, Fahrscheingeld, Uniform, Schlüssel, Memo, Ausbildung, LV Statistik, Statistik, Dokumente), Host wie die aktuelle Seite | `ControlCenterHead.aspx` (IDs) | OK; Fahrscheingeld ungeprüft (keine Berechtigung des Testkontos) |
 | P18 | EDV → AD Benutzer auswerten | AD-Benutzername | `detailEmployee.aspx` | OK (ungetestet) |
 
-### 2.10 Memos – memo_last.js, memo_erinnerung.js
+### 2.10 Dokumente im Kommando – ListDocuments.js
+
+Seite: Kommando → Reiter „Dokumente“ (`Employee/Conan/ListDocuments.aspx`), auch über den Deep-Link „Dokumente“ aus P16/ML3.
+
+| # | Funktion | Was es tut | Datenquelle | Zustand |
+|---|---|---|---|---|
+| D1 | Sortieren per Klick auf den Spaltenkopf | Typ, Name und Bearbeiter A–Z (deutsche Sortierung, Zahlen im Text nach Wert), Datum als Datum mit den neuesten zuerst. Zweiter Klick dreht die Richtung, dritter Klick stellt die NIU-Reihenfolge (Typ, dann Name) wieder her. Pfeil ▲/▼ an der aktiven Spalte, bei Gleichstand bleibt die NIU-Reihenfolge | DOM | OK |
+| D2 | Sortierung merken | Die gewählte Spalte und Richtung wird gespeichert und bei jedem Laden der Liste angewendet, für alle Mitarbeiter und beide Hosts. NIU lädt die Liste nach Ändern, Löschen und Upload neu, ohne Merken wäre die Sortierung dann weg | Einstellungen | OK |
+
+Die Zeilen werden nur verschoben, nicht neu aufgebaut: an jeder Zeile hängen die Postback-Links „Löschen“ und „Ändern“. Kein jQuery, kein DataTables.
+
+### 2.11 Memos – memo_last.js, memo_erinnerung.js
 
 | # | Funktion | Was es tut | Datenquelle | Zustand |
 |---|---|---|---|---|
@@ -138,7 +150,7 @@ Menü „Funktionen“:
 
 Auf der Erinnerungsseite bekommen Zeilen mit „erneute“ keine Icons.
 
-### 2.11 Spezialdienste – Spezialdiensteingabe.js, spezialdienstUnterschreiben.js
+### 2.12 Spezialdienste – Spezialdiensteingabe.js, spezialdienstUnterschreiben.js
 
 | # | Funktion | Was es tut | Zustand |
 |---|---|---|---|
@@ -217,6 +229,7 @@ Die Postback-Parser hängen an WebForms-Feldnamen (`ctl00$main$…`). Layoutänd
 | Hinweis nicht ausgefolgte Dekrete | an | M1 |
 | Nummernkreis für „nur Zxxx“ | 8 | H4 |
 | intern: Kursauswahl/Kurssuche ausgeblendet | beide ausgeblendet | K1 |
+| intern: Sortierung der Dokumentenliste | NIU-Reihenfolge | D1, D2 |
 
 ---
 
@@ -224,8 +237,8 @@ Die Postback-Parser hängen an WebForms-Feldnamen (`ctl00$main$…`). Layoutänd
 
 `python3 build.py --test`, dann in `test/`: `node smoke.js && node behaviour.js && node lvstatistic.js`.
 
-- `smoke.js`: lädt den Test-Build in jsdom für 20 URLs, prüft, welche Module starten, welche Bibliotheken ankommen, und je Seite konkrete DOM-Ergebnisse. Fixtures in `test/fixtures/pages.js` (Startseite, Kursdetails, Memo-Erinnerung) sind nach echten Seiten nachgebaut, ohne Personendaten.
-- `behaviour.js`: „nur Zxxx“ inklusive Nummernkreis und 3000 Einträgen, Einstellungsseite und Speicherung über Hosts hinweg, `getNiuDateString`, `runWithLimit`, `kommandoLinks`, `parseEmployeeDataSheet`, `encodeLatin1`.
+- `smoke.js`: lädt den Test-Build in jsdom für 21 URLs, prüft, welche Module starten, welche Bibliotheken ankommen, und je Seite konkrete DOM-Ergebnisse. Fixtures in `test/fixtures/pages.js` (Startseite, Kursdetails, Memo-Erinnerung, Dokumentenliste) sind nach echten Seiten nachgebaut, ohne Personendaten.
+- `behaviour.js`: „nur Zxxx“ inklusive Nummernkreis und 3000 Einträgen, Einstellungsseite und Speicherung über Hosts hinweg, gemerkte Sortierung der Dokumentenliste, `getNiuDateString`, `runWithLimit`, `kommandoLinks`, `parseEmployeeDataSheet`, `encodeLatin1`.
 - `lvstatistic.js`: Gruppierung gegen `test/fixtures/lvstatistic.js` (echte, namenlose Tabelle).
 - CI (`.github/workflows/ci.yml`): Build, Abgleich `dist/` mit den Quellen, alle Tests bei jedem Push.
 

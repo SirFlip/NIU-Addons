@@ -67,6 +67,22 @@ const cases = [
     expectScripts: ['CourseDetail.js', 'nur8xxx.js'], expectGlobals: ['createCalendar'],
     check: (w) => [w.document.querySelectorAll('td[id^=ttt_26999001_]').length === 1, !!w.document.querySelector('#exportCal_26999001_0_head'),
       /Inhalte des Testkurses/.test(decodeURIComponent(w.document.querySelector('#exportCal_26999001_0_head').innerHTML.replace(/\+/g, ' ')))] },
+  // Dokumentenliste im Kommando: Sortierung per Klick auf den Spaltenkopf, Zeilen samt Postback-Links bleiben erhalten
+  { url: 'https://niu.wrk.at/Kripo/Employee/Conan/ListDocuments.aspx?EmployeeId=1', html: pages.listDocuments(pages.listDocumentsSample),
+    expectScripts: ['ListDocuments.js', 'nur8xxx.js'], expectGlobals: [],
+    check: (w) => [w.document.querySelectorAll('th.niuSortable').length === 4, !w.document.querySelector('th:last-child.niuSortable'), !!w.document.querySelector('#actions')],
+    after: async (w) => { const names = () => [...w.document.querySelectorAll('table.standard tr')].slice(1).map((r) => r.cells[1].textContent.trim()).join('|');
+      const th = (t) => [...w.document.querySelectorAll('th')].find((x) => x.textContent.trim().startsWith(t)); const arrow = (t) => th(t).querySelector('.niuSortArrow').textContent;
+      const orig = names(); const out = [orig === 'Antrag 10|Lebenslauf|Zeugnis RS|Antrag 9'];
+      th('Datum').click(); out.push(names() === 'Zeugnis RS|Antrag 10|Antrag 9|Lebenslauf' && arrow('Datum') === '\u25BC');
+      th('Datum').click(); out.push(names() === 'Lebenslauf|Antrag 9|Antrag 10|Zeugnis RS' && arrow('Datum') === '\u25B2');
+      th('Datum').click(); out.push(names() === orig && arrow('Datum') === '');
+      th('Name').click(); out.push(names() === 'Antrag 9|Antrag 10|Lebenslauf|Zeugnis RS' && arrow('Name') === '\u25B2');
+      th('Bearbeiter').click(); out.push(names() === 'Zeugnis RS|Antrag 10|Lebenslauf|Antrag 9' && arrow('Name') === '' && arrow('Bearbeiter') === '\u25B2');
+      th('Typ').click(); th('Typ').click(); out.push(names() === 'Antrag 9|Zeugnis RS|Antrag 10|Lebenslauf');
+      const row = [...w.document.querySelectorAll('table.standard tr')].find((r) => r.cells[1].textContent.trim() === 'Antrag 9');
+      out.push(/ctl04\$ctl04/.test(row.querySelector('img[alt="Ändern"]').parentNode.getAttribute('href')) && w.document.querySelectorAll('table.standard tr').length === 5);
+      return out; } },
   { url: 'https://niu.wrk.at/df/memo/Memo_last.asp?x=1',
     html: '<form></form><table id="m1"><tbody><tr><th>Memo über Test Anna (8123)</th></tr><tr><th>Autor Eins</th></tr><tr><td>Text erwähnt Autor Zwei</td></tr></tbody></table><br>' +
       '<table id="m2"><tbody><tr><th>Memo über Test Bernd (8124)</th></tr><tr><th>Autor Zwei</th></tr><tr><td>Text</td></tr></tbody></table><br>',

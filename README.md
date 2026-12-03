@@ -90,6 +90,8 @@ zugehörigen Funktionen wurden entfernt.
   Sammel-Mail und Sammel-Memo für ausgewählte Zeilen.
 - **Mitarbeiter Detail:** Hinweis auf nicht ausgefolgte Dekrete, Kopierbox für
   Name und Anschrift, Alter neben dem Geburtstag.
+- **Dokumente im Kommando:** Dokumentenliste per Klick auf die Spaltenköpfe
+  sortierbar (Typ, Name, Datum, Bearbeiter), die gewählte Sortierung wird gemerkt.
 - **Mitarbeiter kurz/Zusammenfassung:** VCF- und Foto-Download.
 - **Memos:** Autor-Filter, Mail-Icon und Kommando-Links je Memo.
 - **Spezialdienste:** Eingabeformular vorbefüllen, „alle OK“ beim Unterschreiben.

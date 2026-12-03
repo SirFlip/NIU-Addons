@@ -49,6 +49,24 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   t('7xxx: Beschriftung folgt der Einstellung', /nur 7xxx/.test(w.document.querySelector('#f8000wrap').textContent));
   cb7.checked = true; cb7.dispatchEvent(new w.Event('change'));
   t('7xxx: nur vierstellige 7000er bleiben', [...sel7.options].map(o => o.value).join('') === 'b');
+  // Dokumentenliste: gewählte Sortierung wird gemerkt, gilt auf dem anderen Host und für andere Mitarbeiter, dritter Klick löscht sie
+  const pages = require('./fixtures/pages.js'); const docHtml = pages.listDocuments(pages.listDocumentsSample);
+  const docNames = (win) => [...win.document.querySelectorAll('table.standard tr')].slice(1).map((r) => r.cells[1].textContent.trim()).join('|');
+  const docTh = (win, text) => [...win.document.querySelectorAll('th')].find((x) => x.textContent.trim().startsWith(text));
+  w = load('https://niu.wrk.at/Kripo/Employee/Conan/ListDocuments.aspx?EmployeeId=1', docHtml); await wait(100);
+  t('Dokumente: ohne gemerkte Sortierung bleibt die NIU-Reihenfolge', docNames(w) === 'Antrag 10|Lebenslauf|Zeugnis RS|Antrag 9');
+  docTh(w, 'Datum').click(); await wait(50);
+  t('Dokumente: Sortierung gespeichert', store['niu_documents_sort'] === '{"col":"datum","dir":-1}');
+  w = load('http://niu/kripo/employee/conan/listdocuments.aspx?EmployeeId=2', docHtml); await wait(100);
+  t('Dokumente: gemerkte Sortierung beim Laden angewendet (anderer Host, anderer Mitarbeiter)', docNames(w) === 'Zeugnis RS|Antrag 10|Antrag 9|Lebenslauf' && docTh(w, 'Datum').querySelector('.niuSortArrow').textContent === '\u25BC');
+  docTh(w, 'Datum').click(); docTh(w, 'Datum').click(); await wait(50);
+  t('Dokumente: dritter Klick stellt die NIU-Reihenfolge her und löscht die Einstellung', docNames(w) === 'Antrag 10|Lebenslauf|Zeugnis RS|Antrag 9' && store['niu_documents_sort'] === 'null');
+  w = load('https://niu.wrk.at/Kripo/Employee/Conan/ListDocuments.aspx?EmployeeId=1', docHtml); await wait(100);
+  t('Dokumente: nach dem Löschen wieder NIU-Reihenfolge', docNames(w) === 'Antrag 10|Lebenslauf|Zeugnis RS|Antrag 9' && !w.document.querySelector('th[aria-sort]'));
+  store['niu_documents_sort'] = '{"col":"gibtsnicht","dir":1}';
+  w = load('https://niu.wrk.at/Kripo/Employee/Conan/ListDocuments.aspx?EmployeeId=1', docHtml); await wait(100);
+  t('Dokumente: unbekannte gemerkte Spalte wird ignoriert', docNames(w) === 'Antrag 10|Lebenslauf|Zeugnis RS|Antrag 9');
+  delete store['niu_documents_sort'];
   // staff-lib liest dieselben Werte
   let probe; w = (() => { const d = new JSDOM('<!doctype html><body></body>', { url: 'http://niu/Kripo/Employee/EmployeeDump.aspx', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
     d.window.GM = { getValue: async (k) => store[k], setValue: async () => {} }; d.window.__NIU_HELPER_TEST__ = (p) => { probe = p; }; d.window.eval(code); return d.window; })();

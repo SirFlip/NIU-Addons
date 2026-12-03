@@ -31,7 +31,7 @@ python3 build.py --test && cd test && node smoke.js && node behaviour.js && node
 - `smoke.js`: lädt den Test-Build in jsdom für ~20 NIU-URLs, prüft welche Module starten, welche Bibliotheks-Globals
   ankommen und je Seite konkrete DOM-Ergebnisse (Fixtures in `test/fixtures/pages.js`, ohne Personendaten).
   Einzelnen Fall prüfen: das `cases`-Array in der Datei kürzen, es gibt keinen Filter-Parameter.
-- `behaviour.js`: Filter „nur Zxxx“ (auch mit 3000 Einträgen), Einstellungsseite, Storage-Shim, `NIU_BASE`,
+- `behaviour.js`: Filter „nur Zxxx“ (auch mit 3000 Einträgen), Einstellungsseite, Storage-Shim, `NIU_BASE`, gemerkte Sortierung der Dokumentenliste,
   Helfer aus staff-lib (`runWithLimit`, `kommandoLinks`, `parseEmployeeDataSheet`, `encodeLatin1`).
 - `lvstatistic.js`: Gruppierung der LV-Statistik gegen `test/fixtures/lvstatistic.js` (echte, namenlose Tabelle).
 - `exports-scan.js`: zeigt, welche Globals jede Bibliothek anlegt; Grundlage für `EXPORTS` in `build.py`, wenn eine Bibliothek dazukommt oder wegfällt.

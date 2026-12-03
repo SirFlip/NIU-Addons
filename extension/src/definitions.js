@@ -15,3 +15,6 @@ var DEFAULT_DEKRET_ALERT = true;
 // Tausenderziffer fuer das Haekchen "nur <Z>xxx" am Mitarbeiter-Dropdown (nur vierstellige Nummern)
 var STORAGE_KEY_DNR_PREFIX = "niu_dnr_prefix";
 var DEFAULT_DNR_PREFIX = "8";
+
+// Gemerkte Sortierung der Dokumentenliste (Kommando -> Dokumente): { col: "typ"|"name"|"datum"|"bearbeiter", dir: 1|-1 } oder null
+var STORAGE_KEY_DOCUMENTS_SORT = "niu_documents_sort";
